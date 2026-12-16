@@ -1,0 +1,22 @@
+[
+  {
+    "file": "benign_example.png",
+    "payload": "https://example.org/",
+    "note": "Reserved example.org domain; benign demonstration only."
+  },
+  {
+    "file": "suspicious_example.png",
+    "payload": "http://account-verify.example.test/login?brand=example",
+    "note": "Reserved .test domain; harmless suspicious-pattern demonstration."
+  },
+  {
+    "file": "upi_example.png",
+    "payload": "upi://pay?pa=merchant@okaxis&pn=Example%20Shop&cu=INR",
+    "note": "Fake UPI payload; does not initiate a payment."
+  },
+  {
+    "file": "wifi_example.png",
+    "payload": "WIFI:T:WPA;S:DemoNetwork;P:example-password;;",
+    "note": "Fake Wi-Fi network; do not connect based on this sample."
+  }
+]

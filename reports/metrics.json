@@ -1,0 +1,160 @@
+{
+  "e1_d1_split": {
+    "Logistic Regression": {
+      "auc": 0.9625,
+      "ap": 0.9689,
+      "acc": 0.9059,
+      "precision": 0.9412,
+      "recall": 0.8641,
+      "f1": 0.901,
+      "fpr": 0.0531,
+      "train_sec": 0.1
+    },
+    "Decision Tree": {
+      "auc": 0.8907,
+      "ap": 0.8854,
+      "acc": 0.8956,
+      "precision": 0.9195,
+      "recall": 0.8651,
+      "f1": 0.8915,
+      "fpr": 0.0745,
+      "train_sec": 0.1
+    },
+    "Random Forest": {
+      "auc": 0.9751,
+      "ap": 0.9795,
+      "acc": 0.93,
+      "precision": 0.9539,
+      "recall": 0.9025,
+      "f1": 0.9275,
+      "fpr": 0.0429,
+      "train_sec": 2.2
+    },
+    "LightGBM (URL features)": {
+      "auc": 0.9779,
+      "ap": 0.9821,
+      "acc": 0.9336,
+      "precision": 0.9523,
+      "recall": 0.9118,
+      "f1": 0.9316,
+      "fpr": 0.0449,
+      "train_sec": 0.9
+    },
+    "LightGBM (QR pixels only, paper-style)": {
+      "auc": 0.9134,
+      "ap": 0.9203,
+      "acc": 0.8292,
+      "precision": 0.8591,
+      "recall": 0.7842,
+      "f1": 0.82,
+      "fpr": 0.1265,
+      "train_sec": 16.7
+    },
+    "LightGBM (URL + QR pixels fused)": {
+      "auc": 0.9836,
+      "ap": 0.986,
+      "acc": 0.9388,
+      "precision": 0.9628,
+      "recall": 0.9118,
+      "f1": 0.9366,
+      "fpr": 0.0347,
+      "train_sec": 16.0
+    },
+    "_auc_url_length_only": 0.8075
+  },
+  "e2_cross_dataset": {
+    "train D2 -> test D2 (in-distribution)": {
+      "auc": 0.9851,
+      "ap": 0.9866,
+      "acc": 0.9387,
+      "precision": 0.9482,
+      "recall": 0.928,
+      "f1": 0.938,
+      "fpr": 0.0507
+    },
+    "train D2 -> test D1 (QR dataset, unseen)": {
+      "auc": 0.9325,
+      "ap": 0.9438,
+      "acc": 0.8249,
+      "precision": 0.7807,
+      "recall": 0.8993,
+      "f1": 0.8358,
+      "fpr": 0.2484
+    },
+    "train D1 -> test D1 (in-distribution)": {
+      "auc": 0.9779,
+      "ap": 0.9821,
+      "acc": 0.9336,
+      "precision": 0.9523,
+      "recall": 0.9118,
+      "f1": 0.9316,
+      "fpr": 0.0449
+    },
+    "train D1 -> test D2 (corpus, unseen)": {
+      "auc": 0.8109,
+      "ap": 0.7826,
+      "acc": 0.7564,
+      "precision": 0.7756,
+      "recall": 0.7215,
+      "f1": 0.7476,
+      "fpr": 0.2087
+    }
+  },
+  "final_model": {
+    "D1 test (QR-decoded URLs)": {
+      "auc": 0.9688,
+      "ap": 0.9719,
+      "acc": 0.8915,
+      "precision": 0.8673,
+      "recall": 0.9222,
+      "f1": 0.8939,
+      "fpr": 0.1388
+    },
+    "D2 test (URL corpus)": {
+      "auc": 0.9859,
+      "ap": 0.9864,
+      "acc": 0.9399,
+      "precision": 0.9573,
+      "recall": 0.9209,
+      "f1": 0.9388,
+      "fpr": 0.0411
+    },
+    "Combined test": {
+      "auc": 0.9846,
+      "ap": 0.9851,
+      "acc": 0.9363,
+      "precision": 0.95,
+      "recall": 0.921,
+      "f1": 0.9353,
+      "fpr": 0.0485
+    },
+    "thresholds": {
+      "suspicious": 0.343,
+      "high_risk": 0.856
+    },
+    "at_suspicious": {
+      "auc": 0.9846,
+      "ap": 0.9851,
+      "acc": 0.9255,
+      "precision": 0.9001,
+      "recall": 0.9573,
+      "f1": 0.9278,
+      "fpr": 0.1062
+    },
+    "at_high_risk": {
+      "auc": 0.9846,
+      "ap": 0.9851,
+      "acc": 0.9119,
+      "precision": 0.9873,
+      "recall": 0.8345,
+      "f1": 0.9045,
+      "fpr": 0.0107
+    },
+    "D3 modern phishing recall": {
+      "n": 20000,
+      "recall_at_suspicious": 0.9323,
+      "recall_at_high_risk": 0.7505,
+      "recall_at_0.5": 0.8781
+    }
+  }
+}
