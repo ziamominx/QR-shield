@@ -49,6 +49,14 @@ Response fields:
 | `saved` | `true` when saved to the user's history |
 | `created_at` | UTC timestamp |
 
+### POST /api/v1/scan/urls
+
+Batch URL scan for the browser extension page scanner. Body: `{ "urls": ["https://a.example", "https://b.example"] }`
+(1 to 40 URLs, each 1 to 4,096 characters). One request counts as one scan request for rate limits.
+Nothing is saved to history. Returns `{ "count", "results": [...] }` in input order. Each result has
+`url`, `category`, `label`, `message`, `score`, `flags` (high and medium only) and `buddy`. A URL
+that cannot be analysed gets a `gray` result instead of failing the whole batch.
+
 ### POST /api/v1/scan/qr
 
 `multipart/form-data` with field `file` (PNG, JPEG, WEBP or BMP, up to 5 MB).

@@ -196,6 +196,9 @@
     const steps = ["s1", "s2", "s3", "s4"].map(function (k, i) {
       return '<div class="step"><div class="step-num">0' + (i + 1) + '</div><h3>' + esc(t("landing." + k + "t")) + "</h3><p>" + esc(t("landing." + k + "b")) + "</p></div>";
     }).join("");
+    const extSteps = ["e1", "e2", "e3", "e4"].map(function (k) {
+      return '<li><strong>' + esc(t("landing." + k + "t")) + "</strong><span>" + esc(t("landing." + k + "b")) + "</span></li>";
+    }).join("");
     return '<div class="page">' +
       '<section class="hero">' +
         '<div>' +
@@ -218,6 +221,8 @@
       '<section class="section"><div class="section-head"><h2>' + esc(t("landing.featH")) + "</h2><p>" + esc(t("landing.featL")) + '</p></div><div class="grid grid-3">' + f + "</div></section>" +
 
       '<section class="section"><div class="section-head"><h2>' + esc(t("landing.howH")) + "</h2></div><div class=\"steps\">" + steps + "</div></section>" +
+
+      '<section class="section"><div class="card ext-card"><div><h2>' + esc(t("landing.extH")) + "</h2><p>" + esc(t("landing.extL")) + '</p><a class="btn btn-primary" href="/downloads/qrshield-extension.zip" download>' + ICONS.upload + esc(t("landing.extBtn")) + '</a><p class="small dim mt-16">' + esc(t("landing.extNote")) + '</p></div><ol class="ext-steps">' + extSteps + "</ol></div></section>" +
 
       '<section class="section"><div class="section-head"><h2>' + esc(t("landing.resH")) + "</h2><p>" + esc(t("landing.resL")) + "</p></div>" +
         '<div class="grid grid-2">' +

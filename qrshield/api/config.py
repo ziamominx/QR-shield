@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 WEB_DIR = ROOT / "web"
+EXTENSION_DIR = ROOT / "extension"
 
 API_VERSION = "1.0"
 

@@ -18,7 +18,7 @@ and an optional SSRF-safe redirect checker.
 | HTTP API | `qrshield/api/` | FastAPI service with QR, URL, payload and redirect scans; optional accounts, history and settings |
 | Web app | `web/` | Premium dark single-page app served by the API (landing, dashboard, QR scanner, URL scanner, history, settings) |
 | QRShield Buddy | `web/buddy.js`, `extension/buddy.js` | Animated SVG character with 7 states, driven by real scan results, with voice output |
-| Browser extension | `extension/` | Chrome Manifest V3: popup scan, right-click scan, optional warning page before dangerous links |
+| Browser extension | `extension/` | Chrome Manifest V3: popup scan, right-click scan, automatic page check for links, text URLs and QR images, optional warning page before dangerous links |
 | Research | `data/`, `scripts/`, `reports/`, `docs/PROJECT_REPORT.md` | Datasets, experiments, metrics and report, unchanged |
 | Tests | `tests/` | Engine tests plus API tests |
 
@@ -51,10 +51,11 @@ python -c "import uvicorn; uvicorn.run('qrshield.api.main:app', host='127.0.0.1'
 2. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and pick the `extension/` folder.
 3. Click the QRShield icon, paste a link, and press **Check now**.
 4. Optional: right-click any link on a page → **Scan link with QRShield**.
-5. Optional: open the extension settings and turn on link warnings. Chrome will ask for permission to read page addresses. With this on, QRShield checks top-level page addresses and shows a warning page for high-risk results.
+5. Optional: open the extension settings and turn on **Automatically check links, visible URLs and QR codes on web pages** and/or **Warn me before opening dangerous links in this browser**. Chrome asks for permission to read pages and images. With page checks on, QRShield checks links, text URLs and QR images on pages you visit, marks risky items, and lists them in a small panel. With link warnings on, it shows a warning page before high-risk links.
 
 The extension needs the API address (default `http://127.0.0.1:8000`). It never opens links
-for you and never reads page content.
+for you. With page checks on, it reads link addresses, visible text URLs and image URLs on
+pages you visit only to check them with your local API.
 
 ## Languages and accessibility
 
@@ -65,7 +66,7 @@ for you and never reads page content.
 
 ## API overview
 
-`POST /api/v1/scan/qr`, `/scan/url`, `/scan/payload`, `/scan/redirect`; `GET /api/v1/health`;
+`POST /api/v1/scan/qr`, `/scan/url`, `/scan/urls`, `/scan/payload`, `/scan/redirect`; `GET /api/v1/health`;
 accounts under `/api/v1/auth/*`; history and settings under `/api/v1/history` and `/api/v1/settings`.
 See [docs/API.md](docs/API.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
 [docs/DATABASE.md](docs/DATABASE.md) and [docs/SECURITY.md](docs/SECURITY.md).

@@ -57,9 +57,13 @@ It is served by the API at `/`. Routes: `#/` landing, `#/app` dashboard, `#/scan
 
 ### Browser extension (`extension/`)
 
-Manifest V3. Popup scan, right-click "Scan link with QRShield", and an optional link warning
-page. Link warnings are off by default and need a host permission the user grants in the popup.
-The extension never reads page content and never opens scanned links.
+Manifest V3. Popup scan, right-click "Scan link with QRShield", an optional page scanner and an
+optional link warning page. Both options are off by default and need a host permission the user
+grants in the popup. When page checks are on, `content.js` is registered for http(s) pages. It
+checks visible links, plain-text URLs and QR images with the local API (through the service
+worker), marks risky links and QR images, and shows a small summary panel. It does not read form
+fields and never opens scanned links. Link warnings check top-level navigations and show a
+warning page for high-risk results.
 
 ## Result categories
 

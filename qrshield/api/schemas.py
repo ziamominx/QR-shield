@@ -1,7 +1,7 @@
 """Request bodies and validation rules."""
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
@@ -10,6 +10,10 @@ class UrlScanRequest(BaseModel):
     url: str = Field(min_length=1, max_length=4096)
     check_redirects: bool = False
     save_history: bool = True
+
+
+class UrlBatchRequest(BaseModel):
+    urls: list[Annotated[str, Field(min_length=1, max_length=4096)]] = Field(min_length=1, max_length=40)
 
 
 class PayloadScanRequest(BaseModel):

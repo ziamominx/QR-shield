@@ -6,12 +6,13 @@ Run locally:
 from __future__ import annotations
 
 import io
+import zipfile
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, File, Query, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -20,7 +21,7 @@ from . import auth, config, db, services
 from .errors import AppError
 from .limiter import auth_limiter, scan_limiter
 from .schemas import (LoginRequest, PayloadScanRequest, Preferences, RedirectRequest,
-                      RegisterRequest, UrlScanRequest)
+                      RegisterRequest, UrlBatchRequest, UrlScanRequest)
 
 Image.MAX_IMAGE_PIXELS = config.MAX_IMAGE_PIXELS
 
@@ -137,6 +138,12 @@ def create_app() -> FastAPI:
         report["saved"] = _save_scan(request, report) if body.save_history else False
         return report
 
+    @app.post("/api/v1/scan/urls")
+    async def scan_urls(request: Request, body: UrlBatchRequest, lang: str = Depends(_lang)):
+        scan_limiter.check(_client(request), config.RATE_SCAN_PER_MINUTE)
+        results = services.url_batch_report(body.urls, lang)
+        return {"results": results, "count": len(results)}
+
     @app.post("/api/v1/scan/payload")
     async def scan_payload(request: Request, body: PayloadScanRequest, lang: str = Depends(_lang)):
         scan_limiter.check(_client(request), config.RATE_SCAN_PER_MINUTE)
@@ -207,6 +214,22 @@ def create_app() -> FastAPI:
         prefs = body.model_dump()
         db.save_preferences(user["id"], prefs)
         return {"settings": prefs}
+
+    # -------------------------------------------------------- extension files
+    @app.get("/downloads/qrshield-extension.zip")
+    def download_extension():
+        if not config.EXTENSION_DIR.is_dir():
+            raise AppError(404, "not_found", "The extension package is not available.")
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+            for path in sorted(config.EXTENSION_DIR.rglob("*")):
+                if path.is_file():
+                    zf.write(path, path.relative_to(config.EXTENSION_DIR).as_posix())
+        return Response(
+            content=buf.getvalue(),
+            media_type="application/zip",
+            headers={"Content-Disposition": 'attachment; filename="qrshield-extension.zip"'},
+        )
 
     # ------------------------------------------------------------- static web
     if config.WEB_DIR.exists():

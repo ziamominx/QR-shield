@@ -7,7 +7,7 @@
   Shortened to 500 characters. With an account, each scan saves: type, content (500 chars),
   category, label, score, summary and time. No images are saved.
 - **Account data.** Email, display name, password hash, preferences, sessions.
-- **Not collected:** passwords, OTPs, UPI PINs, bank details, screenshots, page content, location.
+- **Not collected:** passwords, OTPs, UPI PINs, bank details, screenshots, form input, location. With extension page checks on, link addresses, visible text URLs and image URLs are sent to the local API for checking and are not stored.
 
 Anonymous use needs no account and sends no stored data.
 
@@ -22,7 +22,7 @@ Anonymous use needs no account and sends no stored data.
 - **API responses:** do not include model files, file paths or stack traces. Login errors are identical for unknown email and wrong password.
 - **Headers:** `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`.
 - **CORS:** `*` by default for local use because tokens are sent in headers, not cookies. Restrict with `QRSHIELD_CORS_ORIGINS` for any hosted deployment.
-- **Browser extension:** MV3, narrow default permissions; broad host access is optional, off by default, and requested only when the user turns on link warnings. It checks only top-level http(s) navigations, does not read page content, and caches results for 5 minutes.
+- **Browser extension:** MV3, narrow default permissions; broad host access is optional, off by default, and requested only when the user turns on page checks or link warnings. With page checks on, a content script reads link addresses, visible text URLs and image URLs on http(s) pages and sends them to the local API; QR images are sent to the local API for decoding. It does not read form fields or page input, does not open links, and caches results for 5 minutes in memory. Link warnings check only top-level http(s) navigations.
 
 ## Buddy and AI rules
 

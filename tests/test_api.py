@@ -75,9 +75,39 @@ def test_url_scan_categories_and_schema(client):
     assert suspicious["buddy"]["state"] in ("suspicious", "danger")
 
 
+def test_extension_download(client):
+    import zipfile
+    res = client.get("/downloads/qrshield-extension.zip")
+    assert res.status_code == 200
+    assert res.headers["content-type"] == "application/zip"
+    assert "qrshield-extension.zip" in res.headers["content-disposition"]
+    with zipfile.ZipFile(io.BytesIO(res.content)) as zf:
+        names = set(zf.namelist())
+        assert {"manifest.json", "background.js", "content.js", "popup.html", "warning.html"} <= names
+        assert not any(n.startswith("/") or ".." in n for n in names)
+
+
 def test_url_scan_does_not_save_for_anonymous(client):
     res = client.post("/api/v1/scan/url", json={"url": SAFE_URL})
     assert res.json()["saved"] is False
+
+
+def test_url_batch_scan(client):
+    res = client.post("/api/v1/scan/urls", json={"urls": [SAFE_URL, BAD_URL, SAFE_URL]})
+    assert res.status_code == 200
+    body = res.json()
+    assert body["count"] == 3
+    assert [r["category"] for r in body["results"]] == ["green", "red", "green"]
+    bad = body["results"][1]
+    assert bad["url"] == BAD_URL and bad["label"] == "High risk"
+    assert bad["buddy"]["state"] == "danger" and bad["flags"]
+    assert all(f["severity"] in ("high", "medium") for f in bad["flags"])
+    assert all(r["category"] == "gray" for r in client.post("/api/v1/scan/urls", json={"urls": ["   "]}).json()["results"])
+    assert client.post("/api/v1/scan/urls", json={"urls": []}).status_code == 422
+    assert client.post("/api/v1/scan/urls", json={"urls": [SAFE_URL] * 41}).status_code == 422
+    assert client.post("/api/v1/scan/urls", json={"urls": [""]}).status_code == 422
+    assert client.post("/api/v1/scan/urls", json={}).status_code == 422
+    assert client.post("/api/v1/scan/urls?lang=xx", json={"urls": [SAFE_URL]}).status_code == 422
 
 
 def test_buddy_language(client):

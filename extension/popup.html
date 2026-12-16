@@ -29,8 +29,10 @@
   <div id="result" class="result" hidden></div>
 
   <section class="settings" id="settings" hidden>
+    <label class="check"><input type="checkbox" id="opt-autoscan"> Automatically check links, visible URLs and QR codes on web pages</label>
+    <p class="small muted">QRShield checks links, text URLs and QR images on pages you visit with your local API. It marks risky items on the page and lists them in a small panel. It does not read form fields and cannot see inside other apps.</p>
     <label class="check"><input type="checkbox" id="opt-protect"> Warn me before opening dangerous links in this browser</label>
-    <p class="small muted">When on, Chrome asks for permission to read page addresses. QRShield checks each address with your local API and shows a warning page for high-risk results. It cannot see inside other apps or pages you open before turning this on.</p>
+    <p class="small muted">Shows a warning page before high-risk links open. Both options need permission to read pages and images. Chrome asks for it when you save. Pages you opened before turning this on are not checked until you reload them.</p>
     <label for="opt-api" class="small muted">QRShield API address</label>
     <input id="opt-api" type="text" class="input mono" value="http://127.0.0.1:8000">
     <label for="opt-lang" class="small muted">Buddy language</label>

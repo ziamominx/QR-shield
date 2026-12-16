@@ -101,6 +101,32 @@ def url_report(url: str, lang: str = "en", check_redirects: bool = False, scan_t
     return report
 
 
+def url_batch_report(urls: list[str], lang: str = "en") -> list[dict]:
+    """Compact URL reports for page scanning. One failed link never hides the others."""
+    results: list[dict] = []
+    for raw in urls:
+        url = (raw or "").strip()
+        try:
+            report = url_report(url, lang, False, scan_type="url")
+        except AppError as exc:
+            results.append({
+                "url": url, "category": "gray", "label": buddy.CATEGORY_LABELS["gray"],
+                "message": exc.message, "score": None, "flags": [],
+                "buddy": {"state": "error", "message": buddy.message("error", lang, scan_type="url")},
+            })
+            continue
+        results.append({
+            "url": report["payload"],
+            "category": report["category"],
+            "label": report["label"],
+            "message": report["message"],
+            "score": report["score"],
+            "flags": [f for f in report["flags"] if f.get("severity") in ("high", "medium")][:5],
+            "buddy": report["buddy"],
+        })
+    return results
+
+
 def payload_report(payload: str, lang: str = "en", scan_type: str = "payload", check_redirects: bool = False) -> dict:
     payload = _validate(payload, "QR content")
     try:

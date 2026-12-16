@@ -1,7 +1,7 @@
 /* QRShield extension popup: manual URL checks against the QRShield API. */
 (function () {
   "use strict";
-  const DEFAULTS = { apiBase: "http://127.0.0.1:8000", protect: false, lang: "en" };
+  const DEFAULTS = { apiBase: "http://127.0.0.1:8000", protect: false, autoScan: false, lang: "en" };
   const $ = function (id) { return document.getElementById(id); };
 
   function getSettings() {
@@ -94,13 +94,18 @@
     const settings = await getSettings();
     $("opt-api").value = settings.apiBase;
     $("opt-lang").value = settings.lang;
+    $("opt-autoscan").checked = !!settings.autoScan;
     $("opt-protect").checked = !!settings.protect;
     $("open-web").href = settings.apiBase.replace(/\/+$/, "") + "/#/scan/url";
     setBuddy("idle", "Hi! Paste a link and I will check it for you.");
     renderRecent(await getRecent());
 
     const params = new URLSearchParams(location.search);
-    if (params.get("url")) { $("url").value = params.get("url"); }
+    const presetUrl = params.get("url");
+    if (presetUrl) {
+      $("url").value = presetUrl;
+      check(presetUrl, settings);
+    }
 
     $("scan-form").addEventListener("submit", function (e) {
       e.preventDefault();
@@ -116,15 +121,25 @@
       s.apiBase = $("opt-api").value.trim().replace(/\/+$/, "") || DEFAULTS.apiBase;
       s.lang = $("opt-lang").value;
       const wantProtect = $("opt-protect").checked;
-      if (wantProtect) {
+      const wantScan = $("opt-autoscan").checked;
+      if (wantProtect || wantScan) {
         const granted = await new Promise(function (resolve) {
           chrome.permissions.request({ origins: ["http://*/*", "https://*/*"] }, function (ok) { resolve(ok); });
         });
-        if (!granted) { $("opt-protect").checked = false; s.protect = false; alert("Permission was not granted, so link warnings stay off."); }
-        else s.protect = true;
+        if (!granted) {
+          $("opt-protect").checked = false;
+          $("opt-autoscan").checked = false;
+          s.protect = false;
+          s.autoScan = false;
+          alert("Permission was not granted, so automatic page checks and link warnings stay off.");
+        } else {
+          s.protect = wantProtect;
+          s.autoScan = wantScan;
+        }
       } else {
         s.protect = false;
-        try { chrome.permissions.remove({ origins: ["http://*/*", "https://*/*"] }); } catch (e) { /* ignore */ }
+        s.autoScan = false;
+        try { chrome.permissions.remove({ origins: ["http://*/*", "https://*/*"] }, function () { void chrome.runtime.lastError; }); } catch (e) { /* ignore */ }
       }
       await saveSettings(s);
       $("open-web").href = s.apiBase + "/#/scan/url";
