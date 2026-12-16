@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QRShield</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 5 6v9c0 7 4.7 12.2 11 15 6.3-2.8 11-8 11-15V6L16 2Z" fill="#00C3FF"/><path d="M10.5 16.2l3.6 3.6 7.4-7.8" fill="none" stroke="#04121c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>QRShield</span>
+    </div>
+    <button id="settings-toggle" class="icon-btn" type="button" aria-label="Settings" title="Settings">⚙</button>
+  </header>
+
+  <section class="buddy-row">
+    <div id="buddy" class="buddy"></div>
+    <div id="buddy-msg" class="buddy-msg" role="status" aria-live="polite"></div>
+  </section>
+
+  <form id="scan-form" novalidate>
+    <label for="url" class="small muted">Link or QR content to check</label>
+    <input id="url" type="text" class="input mono" placeholder="https://example.com/page" autocomplete="off" spellcheck="false" maxlength="4096">
+    <button id="scan-btn" class="btn primary" type="submit">Check now</button>
+  </form>
+
+  <div id="result" class="result" hidden></div>
+
+  <section class="settings" id="settings" hidden>
+    <label class="check"><input type="checkbox" id="opt-protect"> Warn me before opening dangerous links in this browser</label>
+    <p class="small muted">When on, Chrome asks for permission to read page addresses. QRShield checks each address with your local API and shows a warning page for high-risk results. It cannot see inside other apps or pages you open before turning this on.</p>
+    <label for="opt-api" class="small muted">QRShield API address</label>
+    <input id="opt-api" type="text" class="input mono" value="http://127.0.0.1:8000">
+    <label for="opt-lang" class="small muted">Buddy language</label>
+    <select id="opt-lang" class="input"><option value="en">English</option><option value="hi">हिंदी</option><option value="mr">मराठी</option></select>
+    <button id="opt-save" class="btn" type="button">Save</button>
+    <p class="small muted">A link can look safe but still be harmful. QRShield never opens links and never asks for passwords, OTPs or bank details.</p>
+  </section>
+
+  <section class="recent">
+    <div class="recent-head"><span class="small muted">Recent checks</span><button id="clear-recent" class="link-btn" type="button">Clear</button></div>
+    <ul id="recent-list"></ul>
+  </section>
+
+  <footer class="foot"><a id="open-web" href="#" target="_blank" rel="noopener">Open QRShield web app</a></footer>
+  <script src="buddy.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

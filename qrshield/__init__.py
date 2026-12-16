@@ -1,2 +1,2 @@
-"""QRShield - explainable malicious QR code (quishing) detection."""
-__version__ = "1.0.0"
+"""QRShield - explainable malicious QR code (quishing) and URL safety system."""
+__version__ = "2.0.0"
