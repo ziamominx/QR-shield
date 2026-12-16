@@ -31,7 +31,7 @@ Requires Python 3.10 or later.
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 uvicorn qrshield.api.main:app --host 127.0.0.1 --port 8000
 ```
 

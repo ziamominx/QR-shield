@@ -17,7 +17,11 @@ def max_upload_bytes() -> int:
 
 def db_path() -> Path:
     raw = os.environ.get("QRSHIELD_DB", "").strip()
-    return Path(raw) if raw else ROOT / "data" / "qrshield.db"
+    if raw:
+        return Path(raw)
+    if os.environ.get("VERCEL"):
+        return Path("/tmp/qrshield.db")
+    return ROOT / "data" / "qrshield.db"
 
 
 def cors_origins() -> list[str]:

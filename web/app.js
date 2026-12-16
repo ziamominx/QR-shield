@@ -67,6 +67,10 @@
     document.body.classList.toggle("large-text", s.text_size === "large");
     document.body.classList.toggle("high-contrast", !!s.high_contrast);
     document.body.classList.toggle("no-anim", !s.buddy_animations);
+    if (document.body.classList.contains("no-anim")) {
+      if (glowEl) glowEl.classList.add("off");
+      $all(".reveal").forEach(function (el) { el.classList.add("is-in"); });
+    }
   }
 
   // -------------------------------------------------------------------- api
@@ -188,53 +192,63 @@
 
   // --------------------------------------------------------------- landing
   function landing() {
-    const f = [
+    const fData = [
       [ICONS.qr, "f1"], [ICONS.bars, "f2"], [ICONS.eye, "f3"], [ICONS.spark, "f4"], [ICONS.route, "f5"], [ICONS.lock, "f6"]
-    ].map(function (x) {
-      return '<div class="card feature"><div class="feature-icon">' + x[0] + "</div><h3>" + esc(t("landing." + x[1] + "t")) + "</h3><p>" + esc(t("landing." + x[1] + "b")) + "</p></div>";
+    ];
+    const f = fData.map(function (x, i) {
+      return '<article class="card feature feature-' + (i + 1) + '">' +
+        '<div class="feature-top"><div class="feature-icon">' + x[0] + '</div><span class="feature-num">0' + (i + 1) + "</span></div>" +
+        "<h3>" + esc(t("landing." + x[1] + "t")) + "</h3><p>" + esc(t("landing." + x[1] + "b")) + "</p></article>";
     }).join("");
     const steps = ["s1", "s2", "s3", "s4"].map(function (k, i) {
-      return '<div class="step"><div class="step-num">0' + (i + 1) + '</div><h3>' + esc(t("landing." + k + "t")) + "</h3><p>" + esc(t("landing." + k + "b")) + "</p></div>";
+      return '<div class="step"><div class="step-top"><div class="step-num">0' + (i + 1) + '</div><span class="step-dot" aria-hidden="true"></span></div><h3>' + esc(t("landing." + k + "t")) + "</h3><p>" + esc(t("landing." + k + "b")) + "</p></div>";
     }).join("");
     const extSteps = ["e1", "e2", "e3", "e4"].map(function (k) {
       return '<li><strong>' + esc(t("landing." + k + "t")) + "</strong><span>" + esc(t("landing." + k + "b")) + "</span></li>";
     }).join("");
-    return '<div class="page">' +
+    const ticker = fData.map(function (x) {
+      return '<span class="ticker-item">' + x[0] + "<span>" + esc(t("landing." + x[1] + "t")) + "</span></span>";
+    }).join('<span class="ticker-sep" aria-hidden="true">✦</span>');
+    return '<div class="page landing">' +
       '<section class="hero">' +
-        '<div>' +
+        '<div class="hero-copy">' +
           '<span class="eyebrow"><span class="dot"></span>' + esc(t("landing.eyebrow")) + "</span>" +
           "<h1>" + esc(t("landing.h1")) + "</h1>" +
           '<p class="lead">' + esc(t("landing.lead")) + "</p>" +
-          '<div class="hero-actions"><a class="btn btn-primary" href="#/scan/qr">' + ICONS.qr + esc(t("landing.ctaQr")) + '</a><a class="btn" href="#/scan/url">' + ICONS.link + esc(t("landing.ctaUrl")) + "</a></div>" +
+          '<div class="hero-actions"><a class="btn btn-primary btn-lg" href="#/scan/qr">' + ICONS.qr + esc(t("landing.ctaQr")) + '</a><a class="btn btn-lg" href="#/scan/url">' + ICONS.link + esc(t("landing.ctaUrl")) + "</a></div>" +
           '<div class="hero-points"><span>' + ICONS.check + esc(t("landing.p1")) + "</span><span>" + ICONS.check + esc(t("landing.p2")) + "</span><span>" + ICONS.check + esc(t("landing.p3")) + "</span></div>" +
         "</div>" +
         '<div class="hero-visual">' +
+          '<div class="hero-rings" aria-hidden="true"><span></span><span></span><span></span></div>' +
           '<div class="float-card fc-a"><span class="fc-dot" style="background:var(--green)"></span>' + esc(t("landing.floatA")) + "</div>" +
           '<div class="float-card fc-b"><span class="fc-dot" style="background:var(--cyan)"></span>' + esc(t("landing.floatB")) + "</div>" +
-          '<div class="buddy-stage"><div class="buddy-wrap">' + Buddy.svg("idle", "qs-landing-buddy") + "</div>" +
+          '<div class="buddy-stage">' +
+            '<div class="stage-dots" aria-hidden="true"><i></i><i></i><i></i></div>' +
+            '<div class="buddy-wrap">' + Buddy.svg("idle", "qs-landing-buddy") + "</div>" +
             '<div class="stage-bubble">' + esc(t("landing.bubble")) + "</div>" +
             '<div class="stage-chips"><span class="chip cat-green">' + esc(t("cat.green")) + '</span><span class="chip cat-amber">' + esc(t("cat.amber")) + '</span><span class="chip cat-red">' + esc(t("cat.red")) + '</span><span class="chip cat-gray">' + esc(t("cat.gray")) + "</span></div>" +
           "</div>" +
         "</div>" +
       "</section>" +
 
-      '<section class="section"><div class="section-head"><h2>' + esc(t("landing.featH")) + "</h2><p>" + esc(t("landing.featL")) + '</p></div><div class="grid grid-3">' + f + "</div></section>" +
+      '<section class="ticker" aria-hidden="true"><div class="ticker-track">' + ticker + '<span class="ticker-sep">✦</span>' + ticker + '<span class="ticker-sep">✦</span></div></section>' +
 
-      '<section class="section"><div class="section-head"><h2>' + esc(t("landing.howH")) + "</h2></div><div class=\"steps\">" + steps + "</div></section>" +
+      '<section class="section feat-section"><div class="section-head"><h2>' + esc(t("landing.featH")) + "</h2><p>" + esc(t("landing.featL")) + '</p></div><div class="bento">' + f + "</div></section>" +
 
-      '<section class="section"><div class="card ext-card"><div><h2>' + esc(t("landing.extH")) + "</h2><p>" + esc(t("landing.extL")) + '</p><a class="btn btn-primary" href="/downloads/qrshield-extension.zip" download>' + ICONS.upload + esc(t("landing.extBtn")) + '</a><p class="small dim mt-16">' + esc(t("landing.extNote")) + '</p></div><ol class="ext-steps">' + extSteps + "</ol></div></section>" +
+      '<section class="section how-section"><div class="section-head"><h2>' + esc(t("landing.howH")) + "</h2></div><div class=\"steps\">" + steps + "</div></section>" +
+
+      '<section class="section"><div class="card ext-card"><div class="ext-copy"><div class="ext-badges"><span class="chip">Chrome</span><span class="chip">Edge</span></div><h2>' + esc(t("landing.extH")) + "</h2><p>" + esc(t("landing.extL")) + '</p><a class="btn btn-primary btn-lg" href="/downloads/qrshield-extension.zip" download>' + ICONS.upload + esc(t("landing.extBtn")) + '</a><p class="small dim mt-16">' + esc(t("landing.extNote")) + '</p></div><ol class="ext-steps">' + extSteps + "</ol></div></section>" +
 
       '<section class="section"><div class="section-head"><h2>' + esc(t("landing.resH")) + "</h2><p>" + esc(t("landing.resL")) + "</p></div>" +
-        '<div class="grid grid-2">' +
-          '<div class="card"><div class="stat-num">0.985</div><div class="stat-label">' + esc(t("landing.r1")) + '</div><div class="small dim mt-8">' + esc(t("landing.resNote")) + '</div></div>' +
-          '<div class="card"><div class="stat-num">0.935</div><div class="stat-label">' + esc(t("landing.r2")) + "</div></div>" +
-          '<div class="card"><div class="stat-num">88,207</div><div class="stat-label">' + esc(t("landing.r3")) + "</div></div>" +
-          '<div class="card"><div class="stat-num">9,718</div><div class="stat-label">' + esc(t("landing.r4")) + "</div></div>" +
-        "</div>" +
-        '<p class="small mt-16"><a href="' + REPO + '/blob/main/docs/PROJECT_REPORT.md" target="_blank" rel="noopener">' + esc(t("landing.report")) + " →</a></p>" +
-      "</section>" +
+        '<div class="card stats-band">' +
+          '<div class="stat-block"><div class="stat-num">0.985</div><div class="stat-label">' + esc(t("landing.r1")) + "</div></div>" +
+          '<div class="stat-block"><div class="stat-num">0.935</div><div class="stat-label">' + esc(t("landing.r2")) + "</div></div>" +
+          '<div class="stat-block"><div class="stat-num">88,207</div><div class="stat-label">' + esc(t("landing.r3")) + "</div></div>" +
+          '<div class="stat-block"><div class="stat-num">9,718</div><div class="stat-label">' + esc(t("landing.r4")) + "</div></div>" +
+          '<div class="stat-foot"><span class="small dim">' + esc(t("landing.resNote")) + '</span><a class="btn btn-sm" href="' + REPO + '/blob/main/docs/PROJECT_REPORT.md" target="_blank" rel="noopener">' + ICONS.bars + esc(t("landing.report")) + "</a></div>" +
+        "</div></section>" +
 
-      '<div class="cta-band"><div><h2 style="margin-bottom:6px">' + esc(t("landing.ctaH")) + '</h2><p style="margin:0">' + esc(t("landing.ctaB")) + '</p></div><div class="row"><a class="btn btn-primary" href="#/scan/qr">' + ICONS.qr + esc(t("landing.ctaQr")) + '</a><a class="btn" href="#/scan/url">' + ICONS.link + esc(t("landing.ctaUrl")) + "</a></div></div>" +
+      '<div class="cta-band"><div class="cta-glow" aria-hidden="true"></div><div class="cta-copy"><h2>' + esc(t("landing.ctaH")) + "</h2><p>" + esc(t("landing.ctaB")) + '</p></div><div class="row"><a class="btn btn-primary btn-lg" href="#/scan/qr">' + ICONS.qr + esc(t("landing.ctaQr")) + '</a><a class="btn btn-lg" href="#/scan/url">' + ICONS.link + esc(t("landing.ctaUrl")) + "</a></div></div>" +
       "</div>";
   }
 
@@ -304,6 +318,7 @@
       '<div class="row between mb-16"><h2 style="font-size:1.3rem;margin:0">' + esc(t("dash.recent")) + '</h2><a class="small" href="#/history">' + esc(t("dash.viewAll")) + " →</a></div>" +
       (recent ? '<div class="list">' + recent + "</div>" :
         '<div class="empty"><div class="buddy-wrap sm">' + Buddy.svg("idle") + '</div><p style="margin:0">' + esc(t("dash.empty")) + '</p><div class="row mt-16" style="justify-content:center"><a class="btn btn-primary btn-sm" href="#/scan/qr">' + esc(t("history.emptyCta")) + "</a></div></div>");
+    initMotion();
   }
 
   // ----------------------------------------------------------- result views
@@ -491,6 +506,7 @@
       html += '<div class="code-block">' + ((report.codes.length > 1) ? '<h3>QR ' + (i + 1) + ' <span class="chip cat-' + esc(code.category) + '">' + esc(t("cat." + code.category)) + "</span></h3>" : "") + resultBlock(code) + "</div>";
     });
     out.innerHTML = html;
+    initMotion();
     bindRedirectButtons(out);
     recordQr(report);
     speakIfEnabled(report.buddy.message);
@@ -544,6 +560,7 @@
     const out = $("#url-output");
     if (!out) return;
     out.innerHTML = resultHero(report.category, report.buddy.message) + resultBlock(report) + redirectSummary(report);
+    initMotion();
     bindRedirectButtons(out);
     recordScan(report, "url");
     speakIfEnabled(report.buddy.message);
@@ -570,6 +587,7 @@
     root.innerHTML = items.length
       ? '<div class="list">' + items.map(function (i) { return historyRow(i, { deletable: true }); }).join("") + "</div>"
       : '<div class="empty"><div class="buddy-wrap sm">' + Buddy.svg("idle") + "</div><h3>" + esc(t("history.empty")) + '</h3><p>' + esc(t("history.emptyB")) + '</p><a class="btn btn-primary btn-sm" href="#/scan/qr">' + esc(t("history.emptyCta")) + "</a></div>";
+    initMotion();
     const clearBtn = $("#history-clear");
     if (clearBtn) clearBtn.disabled = !items.length;
     $all("[data-delete]", root).forEach(function (btn) {
@@ -719,6 +737,223 @@
     }
   }
 
+  // ----------------------------------------------------------- motion layer
+  const finePointer = !!(window.matchMedia && window.matchMedia("(pointer: fine)").matches);
+  let glowEl = null, scrollEl = null, pointerBound = false, revealObserver = null;
+  let fxCanvas = null, fxCtx = null, fxPoints = [], fxCssW = 0, fxCssH = 0, fxStarted = false, fxMouseX = null, fxMouseY = null;
+
+  function fxAllowed() {
+    if (!fxCanvas || !motionAllowed() || !finePointer) return false;
+    return window.innerWidth >= 760 && window.innerHeight > 420;
+  }
+
+  function fxResize() {
+    if (!fxCanvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    fxCssW = window.innerWidth; fxCssH = window.innerHeight;
+    fxCanvas.width = Math.max(1, Math.floor(fxCssW * dpr));
+    fxCanvas.height = Math.max(1, Math.floor(fxCssH * dpr));
+    fxCanvas.style.width = fxCssW + "px";
+    fxCanvas.style.height = fxCssH + "px";
+    fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.min(52, Math.max(18, Math.round(fxCssW / 28)));
+    fxPoints = [];
+    for (let i = 0; i < count; i++) {
+      fxPoints.push({
+        x: Math.random() * fxCssW, y: Math.random() * fxCssH,
+        vx: (Math.random() - 0.5) * 0.26, vy: (Math.random() - 0.5) * 0.26,
+        r: 1 + Math.random() * 1.5,
+        c: Math.random() > 0.65 ? "139,92,246" : "0,195,255",
+        a: 0.22 + Math.random() * 0.34
+      });
+    }
+  }
+
+  function fxLoop() {
+    requestAnimationFrame(fxLoop);
+    if (!fxCanvas || document.hidden) return;
+    const allowed = fxAllowed();
+    fxCanvas.style.opacity = allowed ? "1" : "0";
+    if (!allowed) { fxCtx.clearRect(0, 0, fxCssW, fxCssH); return; }
+    fxCtx.clearRect(0, 0, fxCssW, fxCssH);
+    const pts = fxPoints;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < -24) p.x = fxCssW + 24; else if (p.x > fxCssW + 24) p.x = -24;
+      if (p.y < -24) p.y = fxCssH + 24; else if (p.y > fxCssH + 24) p.y = -24;
+      if (fxMouseX !== null) {
+        const dx = fxMouseX - p.x, dy = fxMouseY - p.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 > 1 && d2 < 32000) { p.x += dx * 0.00045; p.y += dy * 0.00045; }
+      }
+      fxCtx.beginPath();
+      fxCtx.arc(p.x, p.y, p.r, 0, 6.2832);
+      fxCtx.fillStyle = "rgba(" + p.c + "," + p.a.toFixed(2) + ")";
+      fxCtx.fill();
+      for (let j = i + 1; j < pts.length; j++) {
+        const q = pts[j];
+        const ddx = p.x - q.x, ddy = p.y - q.y;
+        const dist2 = ddx * ddx + ddy * ddy;
+        if (dist2 < 15000) {
+          fxCtx.strokeStyle = "rgba(0,195,255," + ((1 - dist2 / 15000) * 0.15).toFixed(3) + ")";
+          fxCtx.lineWidth = 1;
+          fxCtx.beginPath(); fxCtx.moveTo(p.x, p.y); fxCtx.lineTo(q.x, q.y); fxCtx.stroke();
+        }
+      }
+      if (fxMouseX !== null) {
+        const mdx = p.x - fxMouseX, mdy = p.y - fxMouseY;
+        const md2 = mdx * mdx + mdy * mdy;
+        if (md2 < 28000) {
+          fxCtx.strokeStyle = "rgba(139,92,246," + ((1 - md2 / 28000) * 0.28).toFixed(3) + ")";
+          fxCtx.lineWidth = 1;
+          fxCtx.beginPath(); fxCtx.moveTo(p.x, p.y); fxCtx.lineTo(fxMouseX, fxMouseY); fxCtx.stroke();
+        }
+      }
+    }
+  }
+
+  function fxSetup() {
+    if (fxStarted) return;
+    fxStarted = true;
+    fxCanvas = document.createElement("canvas");
+    fxCanvas.className = "fx-canvas";
+    fxCanvas.setAttribute("aria-hidden", "true");
+    document.body.appendChild(fxCanvas);
+    fxCtx = fxCanvas.getContext("2d");
+    if (!fxCtx) return;
+    fxResize();
+    window.addEventListener("resize", fxResize, { passive: true });
+    requestAnimationFrame(fxLoop);
+  }
+
+  function motionAllowed() {
+    if (document.body && document.body.classList.contains("no-anim")) return false;
+    return !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
+  function updateScrollBar() {
+    if (!scrollEl) return;
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - window.innerHeight;
+    const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    scrollEl.style.transform = "scaleX(" + p.toFixed(4) + ")";
+  }
+
+  function bindPointerFX() {
+    if (pointerBound) return;
+    pointerBound = true;
+    let pending = false, px = 0, py = 0, card = null;
+
+    function resetCard(el) {
+      el.style.removeProperty("--rx");
+      el.style.removeProperty("--ry");
+    }
+
+    function frame() {
+      pending = false;
+      if (!motionAllowed()) return;
+      if (glowEl) glowEl.style.transform = "translate3d(" + px + "px," + py + "px,0)";
+      if (card) {
+        const r = card.getBoundingClientRect();
+        if (r.width && r.height) {
+          const x = px - r.left, y = py - r.top;
+          card.style.setProperty("--mx", x.toFixed(1) + "px");
+          card.style.setProperty("--my", y.toFixed(1) + "px");
+          if (card.classList.contains("tilt")) {
+            card.style.setProperty("--rx", (((y / r.height) - 0.5) * -4.5).toFixed(2) + "deg");
+            card.style.setProperty("--ry", (((x / r.width) - 0.5) * 5.5).toFixed(2) + "deg");
+          }
+        }
+      }
+    }
+
+    document.addEventListener("pointermove", function (e) {
+      if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+      px = e.clientX; py = e.clientY;
+      fxMouseX = px; fxMouseY = py;
+      const t = e.target && e.target.closest ? e.target.closest(".card, .quick-card, .stat-card, .step, .buddy-stage, .cta-band, .list-item") : null;
+      if (t !== card) {
+        if (card) resetCard(card);
+        card = t;
+      }
+      if (!pending) { pending = true; requestAnimationFrame(frame); }
+    }, { passive: true });
+
+    document.addEventListener("pointerout", function (e) {
+      if (!card) return;
+      if (e.relatedTarget && card.contains(e.relatedTarget)) return;
+      resetCard(card);
+      card = null;
+    }, { passive: true });
+
+    document.addEventListener("pointerdown", function (e) {
+      if (!motionAllowed()) return;
+      const t = e.target && e.target.closest ? e.target.closest(".btn, .quick-card, .tabs button, .nav a") : null;
+      if (!t || t.disabled) return;
+      const r = t.getBoundingClientRect();
+      const d = Math.max(r.width, r.height) * 1.15;
+      const ink = document.createElement("span");
+      ink.className = "ripple-ink";
+      ink.style.width = ink.style.height = d + "px";
+      ink.style.left = (e.clientX - r.left - d / 2) + "px";
+      ink.style.top = (e.clientY - r.top - d / 2) + "px";
+      t.appendChild(ink);
+      setTimeout(function () { if (ink.parentNode) ink.parentNode.removeChild(ink); }, 620);
+    }, { passive: true });
+
+    window.addEventListener("scroll", updateScrollBar, { passive: true });
+    window.addEventListener("resize", updateScrollBar, { passive: true });
+  }
+
+  function initMotion() {
+    bindPointerFX();
+    fxSetup();
+    const ok = motionAllowed();
+    if (ok && finePointer) {
+      if (!glowEl) {
+        glowEl = document.createElement("div");
+        glowEl.className = "cursor-glow";
+        glowEl.setAttribute("aria-hidden", "true");
+        document.body.appendChild(glowEl);
+      }
+      glowEl.classList.remove("off");
+    } else if (glowEl) {
+      glowEl.classList.add("off");
+    }
+    if (!scrollEl) {
+      scrollEl = document.createElement("div");
+      scrollEl.className = "scroll-bar";
+      scrollEl.setAttribute("aria-hidden", "true");
+      document.body.appendChild(scrollEl);
+    }
+    updateScrollBar();
+
+    const targets = $all(".page > .hero, .page .card, .page .step, .page .quick-card, .page .list-item, .page .result-hero, .page > .cta-band, .page .section-head, .page .page-head, .page > .ticker");
+    targets.forEach(function (el) {
+      if (el.matches && el.matches(".feature, .stat-card, .step, .quick-card")) el.classList.add("tilt");
+      if (!ok) return;
+      el.classList.add("reveal");
+      const parent = el.parentElement;
+      const idx = parent ? Array.prototype.indexOf.call(parent.children, el) : 0;
+      el.style.setProperty("--rd", (Math.min(Math.max(idx, 0), 6) * 65) + "ms");
+    });
+    if (revealObserver) { revealObserver.disconnect(); revealObserver = null; }
+    if (!ok || !("IntersectionObserver" in window)) {
+      targets.forEach(function (el) { el.classList.add("is-in"); });
+      return;
+    }
+    revealObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-in");
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
+    targets.forEach(function (el) { revealObserver.observe(el); });
+  }
+
   // ------------------------------------------------------------------ router
   function notFound() {
     return '<div class="page"><div class="empty"><h1 style="font-size:1.6rem">404</h1><p>' + esc(t("err.generic")) + '</p><a class="btn btn-primary" href="#/">' + esc(t("nav.home")) + "</a></div></div>";
@@ -758,12 +993,13 @@
     else page = notFound();
     document.getElementById("app").innerHTML = header(path) + '<main id="main" class="shell">' + page + "</main>" + footer();
     bindHeader();
+    window.scrollTo(0, 0);
+    initMotion();
     if (path === "/app") loadDashboard();
     else if (path === "/scan/qr") bindQrPage();
     else if (path === "/scan/url") bindUrlPage();
     else if (path === "/history") loadHistoryPage();
     else if (path === "/settings") bindSettingsPage();
-    window.scrollTo(0, 0);
   }
 
   async function bootstrap() {

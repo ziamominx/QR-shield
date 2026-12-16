@@ -31,10 +31,8 @@
     <rect class="buddy-arm" x="122" y="80" width="18" height="34" rx="9" transform="rotate(-18 131 97)"/>
     <rect class="buddy-shell" x="34" y="38" width="92" height="94" rx="34" fill="url(#${gid})"/>
     <rect class="buddy-visor" x="46" y="58" width="68" height="44" rx="21"/>
-    <circle class="eye" cx="66" cy="79" r="7.5"/>
-    <circle class="eye" cx="94" cy="79" r="7.5"/>
-    <circle class="eye-hi" cx="68.5" cy="76.5" r="2.2"/>
-    <circle class="eye-hi" cx="96.5" cy="76.5" r="2.2"/>
+    <g class="eye-wrap"><g class="pupil"><circle class="eye" cx="66" cy="79" r="8.5"/></g></g>
+    <g class="eye-wrap"><g class="pupil"><circle class="eye" cx="94" cy="79" r="8.5"/></g></g>
     <circle class="cheek" cx="53" cy="93" r="5"/>
     <circle class="cheek" cx="107" cy="93" r="5"/>
     <line class="scanline" x1="54" y1="73" x2="106" y2="73"/>
@@ -81,6 +79,79 @@
       return false;
     }
   }
+
+  // ---------------------------------------------------------- eye tracking
+  // White eyes look strongly toward the pointer. Without a pointer (touch), they drift slowly.
+  const MAX_X = 5.4, MAX_Y = 3.8, REACH = 190;
+  let pointer = null;
+  let lastMove = 0;
+  let eyesStarted = false;
+  const eyePos = new WeakMap();
+
+  function eyesAllowed() {
+    if (document.body && document.body.classList.contains("no-anim")) return false;
+    return !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
+  function setPupils(svg, x, y) {
+    const list = svg.querySelectorAll(".pupil");
+    const value = "translate(" + x.toFixed(2) + " " + y.toFixed(2) + ")";
+    for (let i = 0; i < list.length; i++) list[i].setAttribute("transform", value);
+  }
+
+  function tick(now) {
+    const svgs = document.querySelectorAll("svg.buddy");
+    const allowed = eyesAllowed();
+    if (pointer && !pointer.mouse && now - lastMove > 1400) pointer = null;
+    for (let i = 0; i < svgs.length; i++) {
+      const svg = svgs[i];
+      if (!allowed) {
+        if (eyePos.get(svg) !== "off") { setPupils(svg, 0, 0); eyePos.set(svg, "off"); }
+        continue;
+      }
+      const r = svg.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) continue;
+      const cx = r.left + r.width * 0.5;
+      const cy = r.top + r.height * (80 / 165);
+      let tx, ty;
+      if (pointer) {
+        const dx = pointer.x - cx, dy = pointer.y - cy;
+        const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+        const amount = Math.min(1, dist / REACH);
+        tx = (dx / dist) * MAX_X * amount;
+        ty = (dy / dist) * MAX_Y * amount;
+      } else {
+        tx = Math.sin(now / 1600) * 2.4;
+        ty = Math.sin(now / 2300 + 1) * 1.3;
+      }
+      const prev = eyePos.get(svg);
+      let px = prev && typeof prev === "object" ? prev.x : 0;
+      let py = prev && typeof prev === "object" ? prev.y : 0;
+      px += (tx - px) * 0.24;
+      py += (ty - py) * 0.24;
+      eyePos.set(svg, { x: px, y: py });
+      setPupils(svg, px, py);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function trackPointer(e) {
+    pointer = { x: e.clientX, y: e.clientY, mouse: e.pointerType === "mouse" || e.pointerType === "pen" };
+    lastMove = performance.now();
+  }
+
+  function startEyes() {
+    if (eyesStarted) return;
+    eyesStarted = true;
+    window.addEventListener("pointermove", trackPointer, { passive: true });
+    window.addEventListener("pointerdown", trackPointer, { passive: true });
+    document.addEventListener("mouseleave", function () { pointer = null; });
+    window.addEventListener("blur", function () { pointer = null; });
+    requestAnimationFrame(tick);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startEyes);
+  else startEyes();
 
   window.QSBuddy = { STATES, svg, speak };
 })();
